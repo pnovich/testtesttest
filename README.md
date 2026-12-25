@@ -1,55 +1,55 @@
 # Task CRUD Service
 
-Невеликий REST-сервіс на Spring Boot з in-memory базою H2. Модель даних:
+A small Spring Boot REST service with an in-memory H2 database. The data model is:
 
 `Project (1) -> (many) Task (1) -> (many) TaskComment`.
 
-Після старту база автоматично наповнюється трьома проєктами, п'ятьма задачами та коментарями.
+On startup, the database is populated with three projects, five tasks, and comments.
 
-## Запуск
+## Run
 
-Потрібен Java 21 і Maven.
+Java 21 and Maven are required.
 
 ```bash
 mvn spring-boot:run
 ```
 
-Сервіс буде доступний за `http://localhost:8080`.
+The service is available at `http://localhost:8080`.
 
 ## API
 
 | Method | URL | Description |
 | --- | --- | --- |
-| GET | `/api/tasks` | Усі задачі |
-| GET | `/api/tasks/{id}` | Задача за ID |
-| POST | `/api/tasks` | Створити задачу |
-| PUT | `/api/tasks/{id}` | Оновити задачу |
-| DELETE | `/api/tasks/{id}` | Видалити задачу |
-| PUT | `/api/tasks/{taskId}/project/{projectId}` | Призначити задачу проєкту |
-| GET/POST | `/api/tasks/{taskId}/comments` | Перегляд / додавання коментарів |
-| GET/POST | `/api/projects` | Перегляд / створення проєктів |
-| GET | `/api/projects/n-plus-one-demo` | Навмисна демонстрація проблеми N+1 |
+| GET | `/api/tasks` | List all tasks |
+| GET | `/api/tasks/{id}` | Get a task by ID |
+| POST | `/api/tasks` | Create a task |
+| PUT | `/api/tasks/{id}` | Update a task |
+| DELETE | `/api/tasks/{id}` | Delete a task |
+| PUT | `/api/tasks/{taskId}/project/{projectId}` | Assign a task to a project |
+| GET/POST | `/api/tasks/{taskId}/comments` | List or add comments |
+| GET/POST | `/api/projects` | List or create projects |
+| GET | `/api/projects/n-plus-one-demo` | Deliberately demonstrate the N+1 problem |
 
-Приклад тіла для `POST` або `PUT`:
+Example request body for `POST` or `PUT`:
 
 ```json
 {
-  "title": "Купити молоко",
-  "description": "2 літри",
+  "title": "Buy milk",
+  "description": "2 liters",
   "completed": false
 }
 ```
 
 H2 Console: `http://localhost:8080/h2-console`  
 JDBC URL: `jdbc:h2:mem:tasksdb`  
-User: `sa`; пароль порожній.
+User: `sa`; password is blank.
 
-## Перевірка
+## Test
 
 ```bash
 mvn test
 ```
 
-## N+1 для демонстрації
+## N+1 demonstration
 
-Викличте `GET /api/projects/n-plus-one-demo`. Сервіс спочатку отримує всі проєкти одним SQL-запитом, а потім під час `project.getTasks().size()` виконує ще один запит на задачі для кожного проєкту. SQL видно в консолі, оскільки `spring.jpa.show-sql=true`.
+Call `GET /api/projects/n-plus-one-demo`. The service first fetches all projects with one SQL query, then `project.getTasks().size()` runs one additional query for each project's tasks. SQL statements are printed to the console because `spring.jpa.show-sql=true`.
